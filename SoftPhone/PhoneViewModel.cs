@@ -47,7 +47,9 @@ namespace SoftPhone
             _phone.Login(Profile.Server!, Profile.Port!.Value, Profile.Number!, Profile.Password!);
             if (Profile.Record)
             {
-                _phone.SetRecordingFileDir($"./recording/{Profile.Number}");
+                var recordingDir = Path.Combine(MainWindow.ProfileDir, "recording", Profile.Number!);
+                Directory.CreateDirectory(recordingDir);
+                _phone.SetRecordingFileDir(recordingDir);
             }
         }
 

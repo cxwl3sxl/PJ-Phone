@@ -56,7 +56,7 @@ public partial class PhoneView : UserControl, IDisposable
     private async void OpenRecordingDir(object? sender, PointerPressedEventArgs e)
     {
         if (Profile?.Number == null) return;
-        var dir = Path.Combine("recording", Profile.Number);
+        var dir = Path.Combine(MainWindow.ProfileDir, "recording", Profile.Number);
         if (!Directory.Exists(dir))
         {
             await MessageBoxManager
