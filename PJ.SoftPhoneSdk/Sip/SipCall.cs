@@ -380,6 +380,9 @@ class SipCall : Call
         for (var i = 0; i < cmiv.Count; i++)
         {
             var cmi = cmiv[i];
+            // 只处理音频媒体；视频等非音频流调用 getAudioMedia(i) 会抛出
+            // C++ pj::Error: media is not audio (70004)，导致进程崩溃。
+            if (cmi.type != pjmedia_type.PJMEDIA_TYPE_AUDIO) continue;
             if (cmi.status == pjsua_call_media_status.PJSUA_CALL_MEDIA_ACTIVE ||
                 cmi.status == pjsua_call_media_status.PJSUA_CALL_MEDIA_REMOTE_HOLD)
             {
