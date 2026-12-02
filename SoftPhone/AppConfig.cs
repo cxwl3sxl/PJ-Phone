@@ -44,6 +44,16 @@ namespace SoftPhone
             set => _data["UI"]["Audio"] = value ? "false" : "true";
         }
 
+        public string CurrentProfile
+        {
+            get
+            {
+                var value = _data["UI"]["CurrentProfile"];
+                return string.IsNullOrWhiteSpace(value) ? "default" : value;
+            }
+            set => _data["UI"]["CurrentProfile"] = value;
+        }
+
         public void Save()
         {
             _parser.WriteFile("config.ini", _data);
