@@ -16,8 +16,8 @@
                Foreground="Gray" />
     <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
                 Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-      <Button Width="80" Margin="0,0,8,0" Click="Cancel_OnClick">取消</Button>
-      <Button Width="80" Click="Ok_OnClick">确定</Button>
+      <Button Width="80" Margin="0,0,8,0" HorizontalContentAlignment="Center" Click="Cancel_OnClick">取消</Button>
+      <Button Width="80" Click="Ok_OnClick" HorizontalContentAlignment="Center">确定</Button>
     </StackPanel>
   </Grid>
 </Window>

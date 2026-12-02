@@ -15,9 +15,11 @@ namespace SoftPhone
 {
     public partial class MainWindow : Window
     {
-        public static readonly string ProfileRootDir;
+        private static readonly string ProfileRootDir;
         public static string ProfileDir { get; private set; }
         private const string DefaultProfileName = "default";
+
+        private string _currentProfileName;
 
         static MainWindow()
         {
@@ -43,8 +45,6 @@ namespace SoftPhone
                 File.Move(rootState, Path.Combine(defaultDir, ".state"), true);
             }
         }
-
-        private string _currentProfileName = DefaultProfileName;
 
         public MainWindow()
         {
@@ -138,7 +138,7 @@ namespace SoftPhone
             if (Directory.Exists(dir))
             {
                 var existsBox = MessageBoxManager.GetMessageBoxStandard(
-                    "提示", $"Profile“{name}”已存在。", ButtonEnum.Ok);
+                    "提示", $"Profile“{name}”已存在。");
                 await existsBox.ShowAsync();
                 return;
             }
@@ -177,7 +177,7 @@ namespace SoftPhone
             if (_currentProfileName == DefaultProfileName)
             {
                 var defaultBox = MessageBoxManager.GetMessageBoxStandard(
-                    "提示", "默认Profile不能删除。", ButtonEnum.Ok);
+                    "提示", "默认Profile不能删除。");
                 await defaultBox.ShowAsync();
                 return;
             }
