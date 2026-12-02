@@ -36,6 +36,12 @@ namespace SoftPhone
             {
                 File.Move(file, Path.Combine(defaultDir, Path.GetFileName(file)), true);
             }
+
+            var rootState = Path.Combine(ProfileRootDir, ".state");
+            if (File.Exists(rootState))
+            {
+                File.Move(rootState, Path.Combine(defaultDir, ".state"), true);
+            }
         }
 
         private string _currentProfileName = DefaultProfileName;
@@ -51,6 +57,7 @@ namespace SoftPhone
                 AppConfig.Instance.Save();
             }
             ProfileDir = Path.Combine(ProfileRootDir, _currentProfileName);
+            UpdateTitle();
             PhoneApp.Init(!AppConfig.Instance.NoSoundDevice);
         }
 
@@ -207,6 +214,7 @@ namespace SoftPhone
 
         void SwitchProfile(string name)
         {
+            SaveSize(ProfileDir);
             StopAutomation_OnClick(null, null!);
             foreach (var child in PhoneViewContainer.Children.OfType<PhoneView>().ToArray())
             {
@@ -219,8 +227,15 @@ namespace SoftPhone
             if (!Directory.Exists(ProfileDir)) Directory.CreateDirectory(ProfileDir);
             AppConfig.Instance.CurrentProfile = name;
             AppConfig.Instance.Save();
+            UpdateTitle();
             LoadProfiles();
             LoadProfileMenu();
+            RestoreSize();
+        }
+
+        void UpdateTitle()
+        {
+            Title = $"电话中心（{_currentProfileName}）";
         }
 
         void LoadProfiles()
@@ -241,7 +256,7 @@ namespace SoftPhone
                 var hasSet = false;
                 try
                 {
-                    var state = Path.Combine(ProfileRootDir, ".state");
+                    var state = Path.Combine(ProfileDir, ".state");
                     var lines = await File.ReadAllLinesAsync(state);
                     if (lines.Length == 0) return;
                     var wh = lines[0].Split(',');
@@ -259,6 +274,21 @@ namespace SoftPhone
                 {
                     if (!hasSet) SizeToContent = SizeToContent.WidthAndHeight;
                 }
+            }
+            catch
+            {
+                // ignored
+            }
+        }
+
+        void SaveSize(string? profileDir = null)
+        {
+            try
+            {
+                if (Design.IsDesignMode) return;
+                var ss = $"{Width},{Height}";
+                var state = Path.Combine(profileDir ?? ProfileDir, ".state");
+                File.WriteAllText(state, ss);
             }
             catch
             {
@@ -389,19 +419,9 @@ namespace SoftPhone
             new AboutWindow().ShowDialog(this);
         }
 
-        private async void Window_OnClosing(object? sender, WindowClosingEventArgs e)
+        private void Window_OnClosing(object? sender, WindowClosingEventArgs e)
         {
-            try
-            {
-                if (Design.IsDesignMode) return;
-                var ss = $"{Width},{Height}";
-                var state = Path.Combine(ProfileRootDir, ".state");
-                await File.WriteAllTextAsync(state, ss);
-            }
-            catch
-            {
-                // ignored
-            }
+            SaveSize();
         }
     }
 }
