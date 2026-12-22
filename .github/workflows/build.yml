@@ -1,13 +1,19 @@
 ﻿name: Build desktop apps
 
+# 平时 push master / 手动触发：只构建并上传 Artifacts，不公开发布。
+# 推送 v* 标签（如 v0.1.0）：构建 win-x64 + linux-x64 并自动创建 GitHub Release。
+# 注意：公开发布含 PJSIP 的二进制前，先确认 PJSIP 的 GPL / 商业双授权合规。
+
 on:
   push:
     branches:
       - master
+    tags:
+      - "v*"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   publish:
@@ -30,12 +36,10 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
-      # 先单独编译：这一步挂 = 还原/编译问题；这一步过、publish 挂 = 打包问题
       - name: Build (no RID, isolate compile errors)
         run: dotnet build SoftPhone/SoftPhone.csproj -c Release -p:GeneratePackageOnBuild=false
 
-      # 文件夹式发布（先不用单文件）：原生库以散文件形式进产物，排查更直观
-      # GeneratePackageOnBuild=false 避免 publish 时连带给 SDK 打 NuGet 包
+      # 文件夹式自包含发布：用户解压即可运行，无需安装 .NET
       - name: Publish folder
         run: >-
           dotnet publish SoftPhone/SoftPhone.csproj
@@ -46,9 +50,41 @@ jobs:
           -p:GeneratePackageOnBuild=false
           -o publish/${{ matrix.rid }}
 
-      - name: Upload package folder
+      # GPL 分发要求：许可证文本和第三方声明随包一起发
+      - name: Bundle license notices
+        shell: bash
+        run: cp LICENSE THIRD-PARTY-NOTICES.md publish/${{ matrix.rid }}/
+
+      - name: Zip package
+        shell: bash
+        run: |
+          cd publish
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            powershell -Command "Compress-Archive -Path '${{ matrix.rid }}/*' -DestinationPath 'PJ-Phone-${{ matrix.rid }}.zip'"
+          else
+            zip -r "PJ-Phone-${{ matrix.rid }}.zip" "${{ matrix.rid }}"
+          fi
+
+      - name: Upload package
         uses: actions/upload-artifact@v4
         with:
-          name: SoftPhone-${{ matrix.rid }}
-          path: publish/${{ matrix.rid }}
+          name: PJ-Phone-${{ matrix.rid }}
+          path: publish/PJ-Phone-${{ matrix.rid }}.zip
           if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true

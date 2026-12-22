@@ -55,6 +55,6 @@ dotnet run --project SoftPhone/SoftPhone.csproj
 
 ## 许可证
 
-本项目采用 [MIT 许可证](LICENSE)。你可以自由使用、修改和分发本项目代码，包括用于商业用途，只需保留版权声明和许可声明。
+本项目采用 [GNU General Public License v2.0 or later](LICENSE) 开源。你可以自由使用、修改和分发本项目，包括用于商业用途；但分发本项目或其衍生作品（包括打包好的二进制成品）时，必须同样以 GPL 开源并提供对应源码。
 
-请注意：底层 PJSIP 有其自身的许可条款（GPL / 商业双授权），MIT 许可证仅覆盖本项目自身的代码。分发包含 PJSIP 的成品时，请自行确认 PJSIP 部分的合规要求，或取得其商业授权。
+底层 SIP 协议栈 PJSIP 本身为 GPL / 商业双授权，本项目按其 GPL 路线分发。第三方组件及各自许可证见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。如需将本项目或其 SDK 用于闭源商业产品，请先取得 PJSIP 的商业授权（licensing@teluu.com）。
