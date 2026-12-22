@@ -19,11 +19,8 @@ jobs:
         include:
           - os: windows-latest
             rid: win-x64
-            output: SoftPhone.exe
           - os: ubuntu-latest
             rid: linux-x64
-            output: SoftPhone
-
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -33,12 +30,25 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
-      - name: Publish single-file executable
-        run: dotnet publish SoftPhone/SoftPhone.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:OutputType=Exe --output publish/${{ matrix.rid }}
+      # 先单独编译：这一步挂 = 还原/编译问题；这一步过、publish 挂 = 打包问题
+      - name: Build (no RID, isolate compile errors)
+        run: dotnet build SoftPhone/SoftPhone.csproj -c Release -p:GeneratePackageOnBuild=false
 
-      - name: Upload executable
+      # 文件夹式发布（先不用单文件）：原生库以散文件形式进产物，排查更直观
+      # GeneratePackageOnBuild=false 避免 publish 时连带给 SDK 打 NuGet 包
+      - name: Publish folder
+        run: >-
+          dotnet publish SoftPhone/SoftPhone.csproj
+          -c Release
+          -r ${{ matrix.rid }}
+          --self-contained true
+          -p:PublishSingleFile=false
+          -p:GeneratePackageOnBuild=false
+          -o publish/${{ matrix.rid }}
+
+      - name: Upload package folder
         uses: actions/upload-artifact@v4
         with:
           name: SoftPhone-${{ matrix.rid }}
-          path: publish/${{ matrix.rid }}/${{ matrix.output }}
+          path: publish/${{ matrix.rid }}
           if-no-files-found: error
